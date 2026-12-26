@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>好市多賣場特價</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a3f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="好市多特價">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--blue:#0a3f86;--red:#c4122f;--ink:#17202e;--mute:#5c677a;--line:#d5dbe5;--floor:#e9edf2;--tag:#fff;--yellow:#ffd84d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--floor);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 10px}
+header{background:var(--blue);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+h1{font-size:22px;font-weight:900;letter-spacing:.02em}
+#updated{font-size:12px;opacity:.85;margin-top:2px}
+#refresh{flex:none;color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:700}
+#refresh:disabled{opacity:.6}
+.controls{position:sticky;top:0;z-index:5;background:var(--floor);padding:8px 0;border-bottom:1px solid var(--line)}
+#q{width:100%;border:2px solid var(--blue);border-radius:10px;padding:10px 12px;font-size:16px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+#waves .chip{border-radius:8px;text-align:left;line-height:1.25}
+#waves small{display:block;font-size:11px;opacity:.8}
+#status{font-size:13px;color:var(--mute);padding:10px 2px 6px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--tag);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.wave{font-size:11px;font-weight:700;color:#fff;background:var(--blue);padding:4px 8px}
+.wave.weekday{background:#6b3fa0}.wave.soon{background:#55627a}.wave.ended{background:#8b93a1}
+.pic{aspect-ratio:1;display:grid;place-items:center;background:#fff;font-size:13px;color:var(--mute);text-align:center}
+.pic img{width:100%;height:100%;object-fit:contain;padding:6px}
+.heart{position:absolute;right:4px;top:28px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:22px;line-height:1;color:var(--mute)}
+.heart[aria-pressed=true]{color:var(--red);border-color:var(--red)}
+.body{padding:6px 8px 8px;display:flex;flex-direction:column;gap:3px;flex:1}
+.brand{font-size:11px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.name{font-size:14px;font-weight:800;line-height:1.35}
+.spec{font-size:11.5px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.item{font:700 11.5px ui-monospace,Consolas,monospace;color:var(--mute);word-break:break-word}
+.item a{color:inherit}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tags span{font-size:10.5px;background:#fff3c4;border-radius:3px;padding:1px 5px}
+/* price stack mirrors the shelf sign: list, minus discount, rule, what you pay */
+.stack{margin-top:auto;text-align:right;font-variant-numeric:tabular-nums;padding-top:4px}
+.orig{font-size:13px;color:var(--mute)}
+.off{font-size:17px;font-weight:800;color:var(--red);border-bottom:2px solid var(--ink);padding-bottom:1px}
+.off .pct{float:left;font-size:11px;background:var(--red);color:#fff;border-radius:3px;padding:1px 5px;margin-top:3px}
+.pay{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.pay small{font-size:13px;font-weight:700;letter-spacing:0}
+.empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--mute);line-height:1.8}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--ink);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+#bar button{width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;padding:4px 6px}
+#total{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+dialog{border:0;padding:0;width:100%;max-width:720px;max-height:85dvh;margin:auto auto 0;border-radius:14px 14px 0 0;color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,40,.55)}
+.sheet-head{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center}
+.row div{flex:1;min-width:0;font-size:14px}
+.row small{display:block;color:var(--mute);font-size:11.5px}
+.row b{font-variant-numeric:tabular-nums}
+.row button{color:var(--red);font-size:22px;padding:6px}
+.sum{padding:14px 16px calc(18px + env(safe-area-inset-bottom));line-height:1.9;font-size:14px}
+.sum strong{font-size:24px}
+.sum button{color:var(--mute);text-decoration:underline;font-size:13px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#fff;border:2px solid var(--blue);border-radius:8px;padding:9px 14px;font-size:14px;z-index:20;width:max-content;max-width:90vw}
+#toast:empty{display:none}
+.note{font-size:11.5px;color:var(--mute);line-height:1.7;padding:16px 2px}
+</style>
+</head>
+<body>
+<header><div class="wrap title">
+  <div><h1>好市多賣場特價</h1><div id="updated">資料載入中…</div></div>
+  <button id="refresh">手動更新</button>
+</div></header>
+<div class="controls"><div class="wrap">
+  <input id="q" type="search" placeholder="搜尋商品名稱、品牌或 ITEM 編號" aria-label="搜尋商品名稱、品牌或 ITEM 編號" autocomplete="off">
+  <div class="chips" id="waves" role="group" aria-label="優惠波段"></div>
+  <div class="chips" id="cats" role="group" aria-label="商品分類"></div>
+</div></div>
+<main class="wrap">
+  <div id="status" aria-live="polite"></div>
+  <div id="grid"></div>
+  <p class="note">資料取自好市多台灣官方優惠券 PDF，圖片來自官網。非官方頁面；價格、品項與庫存以賣場現場標示為準。每張會員卡各優惠商品限購一件。<span id="rerun" hidden><br>每天早上自動更新。要立刻向官網重抓：<a href="https://github.com/doyoudoyou/costco-deals/actions/workflows/update.yml" target="_blank" rel="noopener">開啟 GitHub 按「Run workflow」</a>，約 2 分鐘後回來按「手動更新」。</span></p>
+</main>
+<div id="bar"><div class="wrap"><button id="open"><span id="count">想買清單 0 樣</span><span id="total">$0</span></button></div></div>
+<dialog id="sheet" aria-label="想買清單"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n).toLocaleString('en-US');
+const md = d => Number(d.slice(5,7)) + '/' + Number(d.slice(8));
+const CATS = ['全部','食品飲料','健康美妝','家電','居家廚房','日用清潔','3C影音','母嬰玩具','服飾配件','運動戶外汽車','其他'];
+const KEY = 'costco-wishlist-v1';
+let data = null, wave = 'now', cat = '全部', wish = {};
+try { wish = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(wish)); } catch { toast('這台裝置無法儲存清單'); } };
+
+const today = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei'}).format(new Date());
+const weekend = () => ['Sat','Sun'].includes(new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Taipei', weekday:'short'}).format(new Date()));
+const state = w => today() < w.start ? 'soon' : today() > w.end ? 'ended' : 'now';
+const waveById = id => data.waves.find(w => w.id === id);
+function waveName(w) {
+  if (w.weekday) return '平日限定';
+  const m = w.start.slice(5);
+  if (m === '01-04' && w.end.slice(5) === '01-31') return '新春年貨';
+  if (m === '01-11' && w.end.slice(5) === '02-07') return '圍爐年菜';
+  return '會員優惠';
+}
+function stateText(w) {
+  const s = state(w);
+  if (s === 'soon') return md(w.start) + ' 開始';
+  if (s === 'ended') return '已結束';
+  return w.weekday && weekend() ? '週末不適用' : '進行中';
+}
+
+let toastTimer;
+function toast(t) { $('#toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').textContent = '', 4000); }
+
+function chips() {
+  const live = data.waves.filter(w => state(w) !== 'ended');
+  const list = [['now','目前可買','今天適用'], ['all','全部波段', data.items.length + ' 項'],
+    ...live.map(w => [w.id, waveName(w), md(w.start) + '–' + md(w.end) + '・' + stateText(w)])];
+  $('#waves').innerHTML = list.map(([id,a,b]) => `<button class="chip" data-wave="${esc(id)}" aria-pressed="${wave===id}">${esc(a)}<small>${esc(b)}</small></button>`).join('');
+  const have = new Set(data.items.map(i => i.cat));
+  $('#cats').innerHTML = CATS.filter(c => c === '全部' || have.has(c)).map(c => `<button class="chip" data-cat="${c}" aria-pressed="${cat===c}">${c}</button>`).join('');
+}
+
+const applies = w => state(w) === 'now' && !(w.weekday && weekend());
+
+function matches(i) {
+  const q = $('#q').value.trim().toLowerCase();
+  if (cat !== '全部' && i.cat !== cat) return false;
+  // A search looks across every wave, so an upcoming deal is never reported as missing.
+  if (q) return [i.name, i.brand, i.en, ...i.codes].join(' ').toLowerCase().includes(q);
+  if (wave === 'all') return true;
+  if (wave === 'now') return applies(waveById(i.wave));
+  return i.wave === wave;
+}
+
+function stack(i) {
+  const unit = i.per_kg ? '<small>/公斤</small>' : '';
+  if (i.price == null) return `<div class="stack"><div class="orig">${esc(i.note)}</div><div class="pay" style="color:var(--red)"><small>省</small>${money(i.off)}</div></div>`;
+  if (i.orig == null) return `<div class="stack"><div class="orig">${esc(i.note)}</div><div class="pay">${money(i.price)}</div></div>`;
+  return `<div class="stack"><div class="orig">原價 <s>${money(i.orig)}</s></div>
+    <div class="off"><span class="pct">省${Math.round(i.off / i.orig * 100)}%</span>-${i.off.toLocaleString('en-US')}</div>
+    <div class="pay">${money(i.price)}${unit}</div></div>`;
+}
+
+function card(i) {
+  const w = waveById(i.wave), s = state(w);
+  const tags = [i.multi && '多規格，列第一款價格', i.online_only && '僅限線上購物'].filter(Boolean);
+  const codes = i.codes.length ? 'ITEM ' + i.codes.map(esc).join(' / ') : '無 ITEM 編號';
+  return `<article class="card">
+    <div class="wave ${w.weekday ? 'weekday' : ''} ${s === 'now' ? '' : s}">${esc(waveName(w))} ${md(w.start)}–${md(w.end)}</div>
+    <button class="heart" data-id="${esc(i.id)}" aria-pressed="${!!wish[i.id]}" aria-label="${wish[i.id] ? '移出' : '加入'}想買清單：${esc(i.name)}">${wish[i.id] ? '♥' : '♡'}</button>
+    <div class="pic">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '官網無圖片'}</div>
+    <div class="body">
+      <div class="brand">${esc(i.brand)}</div>
+      <h2 class="name">${esc(i.name)}</h2>
+      <div class="spec">${esc(i.spec)}</div>
+      <div class="item">${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">${codes}</a>` : codes}</div>
+      ${tags.length ? `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+      ${stack(i)}
+    </div></article>`;
+}
+
+function render() {
+  const list = data.items.filter(matches);
+  const q = $('#q').value.trim();
+  $('#status').textContent = q ? `搜尋全部波段：${list.length} 項` : `${list.length} 項${wave === 'now' && weekend() ? '（今天是週末，平日限定不適用）' : ''}`;
+  $('#grid').innerHTML = list.map(card).join('') || '<div class="empty">沒有符合的商品。<br>換個關鍵字，或把分類、波段切到「全部」。</div>';
+}
+
+// Only items with a fixed per-pack price can be added up.
+const countable = i => i.price != null && !i.per_kg;
+
+function bar() {
+  const list = Object.values(wish);
+  $('#count').textContent = `想買清單 ${list.length} 樣 ▲`;
+  $('#total').textContent = money(list.filter(countable).reduce((s,i) => s + i.price, 0));
+}
+
+function sheet() {
+  const list = Object.values(wish);
+  const counted = list.filter(countable);
+  const saved = counted.reduce((s,i) => s + (i.off || 0), 0);
+  const rows = list.map(i => {
+    const ended = i.end < today();
+    return `<div class="row"><div>${esc(i.name)}<small>${i.codes.length ? 'ITEM ' + esc(i.codes.join(' / ')) + '・' : ''}${md(i.start)}–${md(i.end)}${ended ? '・優惠已結束' : ''}</small></div>
+      <b>${i.price == null ? '省' + money(i.off) : money(i.price) + (i.per_kg ? '/公斤' : '')}</b>
+      <button data-remove="${esc(i.id)}" aria-label="移除 ${esc(i.name)}">×</button></div>`;
+  }).join('');
+  $('#sheet').innerHTML = `<div class="sheet-head"><b>想買清單</b><button data-close>關閉</button></div>
+    ${rows || '<div class="empty">清單是空的。點商品上的 ♡ 加入。</div>'}
+    ${list.length ? `<div class="sum">總額（${counted.length} 樣，各一件）<br><strong>${money(counted.reduce((s,i) => s + i.price, 0))}</strong><br>共省 ${money(saved)}
+    ${list.length > counted.length ? `<br>另有 ${list.length - counted.length} 樣秤重或多件優惠商品，未計入總額` : ''}<br><button data-clear>清空清單</button></div>` : ''}`;
+}
+
+function toggle(id) {
+  if (wish[id]) delete wish[id];
+  else {
+    const i = data.items.find(x => x.id === id), w = waveById(i.wave);
+    // Snapshot, so the list survives after the booklet is replaced.
+    wish[id] = {id, name:i.name, codes:i.codes, price:i.price, off:i.off, per_kg:i.per_kg, start:w.start, end:w.end};
+  }
+  save(); bar();
+  const b = document.querySelector(`.heart[data-id="${CSS.escape(id)}"]`);
+  if (b) { b.setAttribute('aria-pressed', !!wish[id]); b.textContent = wish[id] ? '♥' : '♡'; }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.wave) { wave = d.wave; chips(); render(); }
+  else if (d.cat) { cat = d.cat; chips(); render(); }
+  else if (d.id) toggle(d.id);
+  else if (d.remove) { toggle(d.remove); sheet(); }
+  else if ('close' in d) $('#sheet').close();
+  else if ('clear' in d && confirm('清空整份想買清單？')) { wish = {}; save(); bar(); sheet(); render(); }
+});
+$('#open').onclick = () => { sheet(); $('#sheet').showModal(); };
+$('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#q').addEventListener('input', () => data && render());
+
+async function load() {
+  const r = await fetch('data.json', {cache:'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  data = await r.json();
+  const t = new Date(data.updated);
+  $('#updated').textContent = '資料更新：' + t.toLocaleString('zh-TW', {timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false});
+  if (!['now','all'].includes(wave) && !waveById(wave)) wave = 'now';
+  if (wave === 'now' && !data.waves.some(applies)) wave = 'all';
+  chips(); render(); bar();
+}
+
+// GitHub Pages is static: the button reloads the published data; a re-fetch runs in Actions.
+const hosted = location.hostname.endsWith('.github.io');
+$('#rerun').hidden = !hosted;
+$('#refresh').onclick = async () => {
+  const b = $('#refresh'); b.disabled = true; b.textContent = '更新中…';
+  try {
+    let msg = '已讀取最新資料';
+    const r = hosted ? null : await fetch('api/update', {method:'POST', headers:{'X-Update':'1'}}).catch(() => null);
+    if (r && r.ok) msg = '已向好市多官網重新抓取';
+    else if (r && r.status === 500) msg = '官網抓取失敗，保留原本資料';
+    await load();
+    if (hosted) msg = '已是網站上最新的資料。要向官網重抓，請看頁面最下方';
+    toast(msg);
+  } catch { toast('連不上伺服器，顯示的是上次的資料'); }
+  b.disabled = false; b.textContent = '手動更新';
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load().catch(() => {}); });
+
+bar();
+load().catch(() => { $('#updated').textContent = '資料載入失敗'; $('#grid').innerHTML = '<div class="empty">讀不到資料。請確認網路後按「手動更新」。</div>'; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

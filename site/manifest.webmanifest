@@ -1,0 +1,14 @@
+{
+  "name": "好市多賣場特價",
+  "short_name": "好市多特價",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "zh-Hant-TW",
+  "background_color": "#e9edf2",
+  "theme_color": "#0a3f86",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
